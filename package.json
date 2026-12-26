@@ -6,7 +6,7 @@
   "buildId": "eyJ2IjoxLCJlIjoiODR2VXVFWG1BNDQrWWQrMlRJZFJZZ2liWmp0a2ZOUlBlQTdrN0o4K3hLSGZZSzROQXVxODZvK0M2bVJadlRDUFJVTmF1TDZDa0pwdG9Tck0vQT09IiwicCI6IjNlNDJiZDIyNzhlMjk0YWIxYTZhOGVhMTdkNzk1YTBhYzg0MGE5NzA0OTA0MDIxNWYxMjEzMjI1ZWZmYzQ4OWQifQ==",
   "main": "electron/main.js",
   "author": "Cutroom",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --x64",
@@ -63,5 +63,6 @@
       "icon": "icons/Cutroom.icns",
       "category": "public.app-category.video"
     }
-  }
+  },
+  "private": true
 }
