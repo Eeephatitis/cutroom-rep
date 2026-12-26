@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cutroom</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#161618">
+<script>
+  // Before the first paint, so a light window doesn't flash dark (js/theme.js).
+  (() => {
+    let pick = 'dark';
+    try { pick = localStorage.getItem('moodboard.theme') || 'dark'; } catch {}
+    const light = pick === 'light' || (pick === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  })();
+</script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- Icons: Lucide (ISC licence, css/fonts/Lucide-LICENSE.txt). Used through js/icons.js or <use href="#i-name"> -->
+<svg id="icons" width="0" height="0" aria-hidden="true">
+  <symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+  <symbol id="i-redo-2" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></symbol>
+  <symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></symbol>
+  <symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" /><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" /><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></symbol>
+  <symbol id="i-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /></symbol>
+  <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /></symbol>
+  <symbol id="i-triangle" viewBox="0 0 24 24"><path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /></symbol>
+  <symbol id="i-diamond" viewBox="0 0 24 24"><path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41L13.7 2.71a2.41 2.41 0 0 0-3.41 0Z" /></symbol>
+  <symbol id="i-move-up-right" viewBox="0 0 24 24"><path d="M13 5h6v6" /><path d="M19 5 5 19" /></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M12 4v16" /><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /><path d="M9 20h6" /></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+  <symbol id="i-image-plus" viewBox="0 0 24 24"><path d="M16 5h6" /><path d="M19 2v6" /><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /><circle cx="9" cy="9" r="2" /></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></symbol>
+  <symbol id="i-paint-bucket" viewBox="0 0 24 24"><path d="M11 7 6 2" /><path d="M18.992 12H2.041" /><path d="M21.145 18.38A3.34 3.34 0 0 1 20 16.5a3.3 3.3 0 0 1-1.145 1.88c-.575.46-.855 1.02-.855 1.595A2 2 0 0 0 20 22a2 2 0 0 0 2-2.025c0-.58-.285-1.13-.855-1.595" /><path d="m8.5 4.5 2.148-2.148a1.205 1.205 0 0 1 1.704 0l7.296 7.296a1.205 1.205 0 0 1 0 1.704l-7.592 7.592a3.615 3.615 0 0 1-5.112 0l-3.888-3.888a3.615 3.615 0 0 1 0-5.112L5.67 7.33" /></symbol>
+  <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+  <symbol id="i-clapperboard" viewBox="0 0 24 24"><path d="m12.296 3.464 3.02 3.956" /><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z" /><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="m6.18 5.276 3.1 3.899" /></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+  <symbol id="i-ellipsis" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+  <symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /><path d="M3 20V4" /></symbol>
+  <symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M21 4v16" /><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
+  <symbol id="i-grid-3x3" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" /><path d="M15 3v18" /></symbol>
+  <symbol id="i-square-dashed" viewBox="0 0 24 24"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></symbol>
+  <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><path d="m4.9 4.9 14.2 14.2"/><circle cx="12" cy="12" r="10"/></symbol>
+  <symbol id="i-message-square-text" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /><path d="M7 11h10" /><path d="M7 15h6" /><path d="M7 7h8" /></symbol>
+  <symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></symbol>
+  <symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+</svg>
+<div id="app">
+
+  <div id="toolbar">
+    <div class="brand" id="board-title">Cutroom</div>
+
+    <div class="toolbar-group">
+      <button class="tbtn" id="sidebar-toggle" title="Toggle boards sidebar"><svg class="ico" aria-hidden="true"><use href="#i-panel-left"/></svg></button>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="tbtn active" data-tool="select" title="Select / Move (V)"><svg class="ico" aria-hidden="true"><use href="#i-mouse-pointer-2"/></svg></button>
+      <button class="tbtn" data-tool="hand" title="Hand — drag anything to move it, drag empty space to pan (H)"><svg class="ico" aria-hidden="true"><use href="#i-hand"/></svg></button>
+      <button class="tbtn" data-tool="rect" title="Rectangle (R)"><svg class="ico" aria-hidden="true"><use href="#i-square"/></svg></button>
+      <button class="tbtn" data-tool="ellipse" title="Ellipse (O)"><svg class="ico" aria-hidden="true"><use href="#i-circle"/></svg></button>
+      <button class="tbtn" data-tool="triangle" title="Triangle (G)"><svg class="ico" aria-hidden="true"><use href="#i-triangle"/></svg></button>
+      <button class="tbtn" data-tool="diamond" title="Diamond (D)"><svg class="ico" aria-hidden="true"><use href="#i-diamond"/></svg></button>
+      <button class="tbtn" data-tool="arrow" title="Arrow (A)"><svg class="ico" aria-hidden="true"><use href="#i-move-up-right"/></svg></button>
+      <button class="tbtn" data-tool="text" title="Text (T)"><svg class="ico" aria-hidden="true"><use href="#i-type"/></svg></button>
+      <button class="tbtn" data-tool="pen" title="Pen (P)"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg></button>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="tbtn wide" id="add-video-btn" title="Add videos or images (stills, title designs, posters) from disk"><svg class="ico" aria-hidden="true"><use href="#i-image-plus"/></svg><span class="lbl">Add media</span></button>
+      <button class="tbtn wide" id="relink-btn" hidden title="Relink missing videos by picking the folder they live in"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Relink</span></button>
+    </div>
+
+    <div class="toolbar-group" id="style-controls">
+      <input type="color" id="stroke-color" class="color-swatch" title="Stroke / text color" value="#e8e8ea">
+      <input type="range" id="stroke-width" class="range-mini" min="1" max="24" value="2" title="Stroke width">
+      <input type="color" id="fill-color" class="color-swatch" title="Fill color" value="#ffffff">
+      <button class="tbtn" id="fill-toggle" title="Toggle fill"><svg class="ico" aria-hidden="true"><use href="#i-paint-bucket"/></svg></button>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="tbtn" id="undo-btn" title="Undo (⌘Z)"><svg class="ico" aria-hidden="true"><use href="#i-undo-2"/></svg></button>
+      <button class="tbtn" id="redo-btn" title="Redo (⌘⇧Z)"><svg class="ico" aria-hidden="true"><use href="#i-redo-2"/></svg></button>
+      <button class="tbtn" id="delete-btn" title="Delete selection (Del)"><svg class="ico" aria-hidden="true"><use href="#i-trash-2"/></svg></button>
+    </div>
+
+    <div class="toolbar-group">
+      <button class="tbtn" id="zoom-out-btn" title="Zoom out"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
+      <div id="zoom-indicator" title="Reset to 100%">100%</div>
+      <button class="tbtn" id="zoom-in-btn" title="Zoom in"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+
+    <div id="save-indicator"><span class="dot"></span><span id="save-text">Saved</span></div>
+    <button class="tbtn wide" id="new-board-btn" title="Make an empty board. Drag it onto a format in the list, or use the + on that format"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg><span class="lbl">Add new board</span></button>
+  </div>
+
+  <div id="sidebar">
+    <div id="sidebar-header">
+      <div id="sidebar-tabs" class="seg native-only" role="tablist">
+        <button class="sidebar-tab active" data-mode="boards" role="tab">Boards</button>
+        <button class="sidebar-tab" data-mode="motion" role="tab" title="Motion-graphics recipes: previews with the prompt or code behind them">Motion</button>
+      </div>
+      <h2 id="boards-heading">Boards</h2>
+    </div>
+    <div id="board-list"></div>
+    <div id="motion-sidebar" hidden>
+      <nav id="motion-tree" aria-label="Motion folders"></nav>
+      <div class="motion-side-actions">
+        <button class="link-btn" id="motion-import-btn" title="Add many entries from a CSV or JSON list (or a Motion Library export)">Import list…</button>
+        <button class="link-btn" id="motion-export-btn" title="Copy the whole library, previews included, into a folder — to back it up or move it to another computer">Export library…</button>
+      </div>
+    </div>
+    <div id="sidebar-footer">
+      <button class="link-btn" id="export-btn" title="Save all boards to a JSON file (backup, or to move them to another Mac/PC)">Export all</button>
+      <button class="link-btn" id="export-board-btn" title="Save just this board to a JSON file">Export board</button>
+      <button class="link-btn" id="import-btn" title="Load boards from a JSON export (made on Mac or Windows)">Import</button>
+    </div>
+    <div id="sidebar-proxy" class="native-only">
+      <label class="link-check" title="When a clip can’t be previewed (ProRes, DNxHD, MXF…), make a small H.264 preview automatically">
+        <input type="checkbox" id="auto-proxy-toggle" checked> Auto proxies
+      </label>
+      <button class="link-btn" id="clear-proxies-btn" title="Delete all cached preview proxies (they are re-made when needed)">Clear proxies</button>
+    </div>
+    <div id="sidebar-extra" class="native-only">
+      <div id="theme-switch" class="seg" role="group" aria-label="Light or dark">
+        <button data-theme-pick="light" title="Light"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg></button>
+        <button data-theme-pick="dark" title="Dark"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        <button data-theme-pick="system" title="Match Windows"><svg class="ico" aria-hidden="true"><use href="#i-monitor"/></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="canvas-wrap">
+    <div id="world">
+      <div id="elements-layer"></div>
+    </div>
+    <div id="marquee"></div>
+    <div id="empty-hint">
+      <img src="icons/logo.svg" alt="Cutroom">
+      <div><b>Add media</b> from the toolbar, or drag videos and images here.</div>
+      <div id="empty-hint-keys">Scroll to pan · ⌘/Ctrl+scroll or pinch to zoom · Space+drag to pan</div>
+    </div>
+  </div>
+
+  <div id="motion-view" hidden>
+    <div id="motion-bar" class="strip">
+      <div class="brand" id="motion-title">Motion Library</div>
+      <input id="motion-search" type="search" placeholder="Search all motion: titles, categories, tags, prompts…" spellcheck="false">
+      <div id="motion-filters" class="seg">
+        <button class="motion-chip active" data-filter="all">All</button>
+        <button class="motion-chip" data-filter="remotion">Remotion-ready</button>
+        <button class="motion-chip" data-filter="prompt">Has prompt</button>
+        <button class="motion-chip" data-filter="code">Has code</button>
+      </div>
+      <button class="dialog-btn primary" id="motion-new-btn"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>New motion</button>
+    </div>
+    <div id="motion-grid"></div>
+    <div id="motion-empty" hidden>
+      <h3>Your Motion Library is empty</h3>
+      <p>Click <b>+ New motion</b>, paste the prompt or code you copied from a site like 21st.dev, Prompt Motion or BrewedOps, and drop in a preview video.</p>
+      <p>Build a searchable library of motion graphics you can browse and reuse across your edits.</p>
+    </div>
+
+    <aside id="motion-editor" hidden>
+      <div class="me-head">
+        <h3 id="me-heading">New motion</h3>
+        <button class="me-close" id="me-close" title="Close (Esc)"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="me-scroll">
+        <div id="me-preview" class="me-preview" title="Drop a preview video, GIF or image here">
+          <div class="me-preview-empty">Drop a preview video, GIF or image here</div>
+        </div>
+        <div class="me-row">
+          <button class="dialog-btn" id="me-preview-pick">Choose file…</button>
+          <button class="dialog-btn" id="me-preview-page" hidden>Use the link’s preview</button>
+          <button class="dialog-btn" id="me-preview-clear" hidden>Remove preview</button>
+        </div>
+
+        <label class="me-label">Title<input id="me-title" type="text" placeholder="e.g. Kinetic type slam intro"></label>
+        <label class="me-label">Link
+          <div class="me-row">
+            <input id="me-url" type="url" placeholder="Paste the page link" spellcheck="false">
+            <button class="dialog-btn" id="me-autofill" title="Fill title, creator and preview from the page">Auto-fill</button>
+          </div>
+        </label>
+        <div id="me-page-note" class="me-hint" hidden></div>
+        <div class="me-grid2">
+          <label class="me-label">Creator<input id="me-author" type="text" placeholder="@handle"></label>
+          <label class="me-label">License<input id="me-license" type="text" placeholder="e.g. Free for commercial use"></label>
+        </div>
+        <div class="me-grid2">
+          <label class="me-label">Category<input id="me-category" type="text" placeholder="e.g. Kinetic type" list="me-category-list"></label>
+          <label class="me-label">Tags<input id="me-tags" type="text" placeholder="intro, bold, beat-synced"></label>
+        </div>
+        <datalist id="me-category-list"></datalist>
+
+        <label class="me-label">Prompt
+          <textarea id="me-prompt" rows="6" spellcheck="false" placeholder="The prompt that produces this motion graphic"></textarea>
+        </label>
+        <div class="me-row me-row-between">
+          <span class="me-label-inline">Code</span>
+          <select id="me-language" title="What the code is written in">
+            <option value="auto">Detect automatically</option>
+            <option value="remotion-tsx">Remotion (TSX)</option>
+            <option value="react">React</option>
+            <option value="framer-motion">Framer Motion</option>
+            <option value="gsap">GSAP</option>
+            <option value="css">CSS</option>
+            <option value="html">HTML</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <textarea id="me-code" class="me-code" rows="10" spellcheck="false" placeholder="Paste the code (any language)"></textarea>
+
+        <div id="me-remotion" class="me-remotion"></div>
+
+        <label class="me-label">Notes
+          <textarea id="me-notes" rows="3" placeholder="When to use it, what to change (colours, timing), what you like about it"></textarea>
+        </label>
+      </div>
+      <div class="me-foot">
+        <div class="me-row">
+          <button class="dialog-btn" id="me-copy-prompt">Copy prompt</button>
+          <button class="dialog-btn" id="me-copy-code">Copy code</button>
+          <button class="dialog-btn" id="me-open-link">Open link</button>
+        </div>
+        <div class="me-row">
+          <button class="dialog-btn danger" id="me-delete">Delete</button>
+          <span class="me-spacer"></span>
+          <button class="dialog-btn" id="me-cancel">Cancel</button>
+          <button class="dialog-btn primary" id="me-save">Save</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+
+</div>
+
+
+<div id="notice" role="status" hidden>
+  <span id="notice-text"></span>
+  <button class="dialog-btn primary" id="notice-open">Open</button>
+  <button class="dialog-btn" id="notice-close">Close</button>
+</div>
+
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{
+  "name": "cutroom",
+  "productName": "Cutroom",
+  "version": "1.0.0",
+  "description": "Cutroom",
+  "buildId": "eyJ2IjoxLCJlIjoiODR2VXVFWG1BNDQrWWQrMlRJZFJZZ2liWmp0a2ZOUlBlQTdrN0o4K3hLSGZZSzROQXVxODZvK0M2bVJadlRDUFJVTmF1TDZDa0pwdG9Tck0vQT09IiwicCI6IjNlNDJiZDIyNzhlMjk0YWIxYTZhOGVhMTdkNzk1YTBhYzg0MGE5NzA0OTA0MDIxNWYxMjEzMjI1ZWZmYzQ4OWQifQ==",
+  "main": "electron/main.js",
+  "author": "Cutroom",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "node-pty": "^1.1.0"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.cutroom.app",
+    "productName": "Cutroom",
+    "copyright": "Copyright © 2026 Cutroom",
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "js/**",
+      "css/**",
+      "icons/**",
+      "index.html",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**",
+      "node_modules/node-pty/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "icons/icon.ico",
+      "executableName": "Cutroom"
+    },
+    "nsis": {
+      "oneClick": false,
+      "shortcutName": "Cutroom",
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "icons/Cutroom.icns",
+      "category": "public.app-category.video"
+    }
+  }
+}

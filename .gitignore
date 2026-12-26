@@ -1,0 +1,12 @@
+# dependencies & build output (the installer you send lives in dist/, kept local)
+node_modules/
+dist/
+
+# OWNERSHIP — keep the secret serial and the verifier OFF GitHub (local only)
+OWNERSHIP-PROOF.txt
+verify-ownership.mjs
+
+# os / misc
+*.log
+.DS_Store
+Thumbs.db
